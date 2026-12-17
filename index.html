@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Reel Stock Audit</title>
+<title>Reel Stock System</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0b315b">
@@ -66,11 +66,18 @@
 <body>
 <header>
   <img src="./icon-192.png" alt="" width="32" height="32" style="border-radius:8px">
-  <h1>Reel Stock Audit</h1>
+  <h1>Reel Stock</h1>
   <a href="./old-sheet.html" class="pill" style="text-decoration:none;color:#fff;background:#ffffff22">Old Sheet app</a>
   <button id="installBtn" class="sec" style="display:none" onclick="installApp()">Install app</button>
 </header>
 <main>
+  <div class="steps" id="appNav" style="margin-bottom:10px">
+    <button id="nvAudit" class="on" onclick="appTab('audit')">Stock Audit</button>
+    <button id="nvEntry" class="sec" onclick="appTab('entry')">Reel Entry</button>
+  </div>
+  <section id="entryView" style="display:none;margin:0 -16px">
+    <iframe id="entryFrame" title="Reel Entry" allow="camera; clipboard-write" style="width:100%;height:calc(100vh - 150px);min-height:520px;border:0;display:block;background:#0f1720"></iframe>
+  </section>
   <section id="auditView">
     <div class="steps" style="margin-bottom:8px">
       <button id="auCount" class="on" onclick="auMode('count')">Count</button>
@@ -306,7 +313,15 @@ window.addEventListener("appinstalled",function(){installEvt=null;$("installBtn"
 function installApp(){ if(!installEvt)return; installEvt.prompt();
   installEvt.userChoice.finally(function(){installEvt=null;$("installBtn").style.display="none"}) }
 document.addEventListener("click",function(e){var i=e.target; if(i&&i.type==="date"){try{if(i.showPicker)i.showPicker()}catch(x){}}});
+var ENTRY_URL="https://pariklupin-oss.github.io/Production-Data-Entry-System/reel-consumption/";
+function appTab(t){
+  $("nvAudit").className=t==="audit"?"on":"sec"; $("nvEntry").className=t==="entry"?"on":"sec";
+  $("auditView").style.display=t==="audit"?"block":"none"; $("entryView").style.display=t==="entry"?"block":"none";
+  AU.on=(t==="audit"); if(t==="entry"){var f=$("entryFrame"); if(!f.src) f.src=ENTRY_URL}
+  try{localStorage.setItem("rs_tab",t)}catch(e){}
+}
 AU.on=true; auMode("count");
+try{if(localStorage.getItem("rs_tab")==="entry")appTab("entry")}catch(e){}
 </script>
 </body>
 </html>
